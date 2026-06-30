@@ -452,6 +452,9 @@ yes | cp -rf ./linux/kinto.py ./linux/kinto.py.new
 yes | cp -rf ./linux/gui/ ~/.config/kinto/
 yes | cp -nrf ./linux/initkb ~/.config/kinto/initkb
 yes | cp -rf ./linux/killdups.sh ~/.config/kinto/killdups.sh
+yes | cp -rf ./linux/rime-toggle-ascii ~/.config/kinto/rime-toggle-ascii
+yes | cp -rf ./linux/niri-toggle-overview ~/.config/kinto/niri-toggle-overview
+chmod +x ~/.config/kinto/rime-toggle-ascii ~/.config/kinto/niri-toggle-overview
 yes | cp -rf ./linux/trayapps/appindicator/kintotray.py ~/.config/kinto/kintotray.py
 yes | cp -rf ./linux/trayapps/appindicator/kintotray.desktop ~/.config/kinto/kintotray.desktop
 yes | cp -rf ./linux/gui/kinto.desktop ./linux/gui/kinto.desktop.new

@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 # autostart = true
 
+import os
 import re
 from xkeysnail.transform import *
+
+CONFIG_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Use the following for testing terminal keymaps
 # terminals = [ "", ... ]
@@ -113,6 +116,10 @@ define_multipurpose_modmap(
     # {Key.LEFT_META: [Key.ESC, Key.RIGHT_CTRL] # Caps2Esc - Chromebook
     {                                         # Placeholder
 })
+
+define_keymap(None, {
+    K("CapsLock"): launch([os.path.join(CONFIG_DIR, "rime-toggle-ascii")]),
+}, "CapsLock toggles Rime ascii_mode")
 
 # Fix for avoiding modmapping when using Synergy keyboard/mouse sharing.
 # Synergy doesn't set a wm_class, so this may cause issues with other
@@ -577,7 +584,7 @@ define_keymap(lambda wm_class: wm_class.casefold() not in remotes,{
     # K("Alt-Tab"): K("C-Tab"),                       # Chromebook/IBM - In-App Tab switching
     # K("Alt-Shift-Tab"): K("C-Shift-Tab"),           # Chromebook/IBM - In-App Tab switching
     # K("Alt-Grave") : K("C-Shift-Tab"),              # Chromebook/IBM - In-App Tab switching
-    K("Super-Tab"): K("LC-Tab"),                  # Default not-chromebook
+    K("Super-Tab"): launch([os.path.join(CONFIG_DIR, "niri-toggle-overview")]),
     K("Super-Shift-Tab"): K("LC-Shift-Tab"),      # Default not-chromebook
 
     # Fn to Alt style remaps

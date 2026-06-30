@@ -1,0 +1,61 @@
+#!/bin/sh
+set -eu
+
+script="$(readlink -f "$0" 2>/dev/null || printf '%s\n' "$0")"
+uid="$(stat -c '%u' "$script" 2>/dev/null || id -u)"
+
+find_socket() {
+    target_uid="$1"
+    runtime="/run/user/$target_uid"
+
+    if [ -n "${NIRI_SOCKET:-}" ] && [ -S "$NIRI_SOCKET" ]; then
+        printf '%s\n' "$NIRI_SOCKET"
+        return 0
+    fi
+
+    for candidate in "$runtime"/niri.*.sock; do
+        if [ -S "$candidate" ]; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+run_niri_for_uid() {
+    target_uid="$1"
+    socket="$2"
+    user="$(getent passwd "$target_uid" | cut -d: -f1)"
+    runtime="/run/user/$target_uid"
+
+    if [ -z "$user" ]; then
+        return 1
+    fi
+
+    if [ "$(id -u)" = "$target_uid" ]; then
+        XDG_RUNTIME_DIR="$runtime" NIRI_SOCKET="$socket" \
+            /usr/bin/niri msg action toggle-overview
+    else
+        /usr/bin/runuser -u "$user" -- /usr/bin/env \
+            XDG_RUNTIME_DIR="$runtime" \
+            NIRI_SOCKET="$socket" \
+            /usr/bin/niri msg action toggle-overview
+    fi
+}
+
+socket="$(find_socket "$uid" 2>/dev/null || true)"
+if [ -z "$socket" ]; then
+    for runtime in /run/user/[0-9]*; do
+        candidate_uid="${runtime##*/}"
+        [ "$candidate_uid" = "0" ] && continue
+        socket="$(find_socket "$candidate_uid" 2>/dev/null || true)"
+        if [ -n "$socket" ]; then
+            uid="$candidate_uid"
+            break
+        fi
+    done
+fi
+
+[ -n "$socket" ] || exit 1
+run_niri_for_uid "$uid" "$socket"
